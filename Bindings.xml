@@ -1,0 +1,41 @@
+<Bindings>
+	<!-- Binding names are one word each: the game saves a binding as "bind KEY NAME", so a name with
+	     spaces ("Toggle MA window") was cut short there and the key was gone after a reload. The text
+	     shown in the key bindings window is BINDING_NAME_<name> (MoveAnything.lua). -->
+	<Binding name="MOVEANYTHING_TOGGLE" header="MOVEANYTHING" category="ADDONS">
+		MovAny:ToggleGUI()
+	</Binding>
+	<Binding name="MOVEANYTHING_NUDGER" category="ADDONS">
+		MovAny:ToggleNudger()
+	</Binding>
+	<Binding name="MOVEANYTHING_MOVE_SAFE" category="ADDONS">
+		MovAny:SafeMoveFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_EDIT_SAFE" category="ADDONS">
+		MovAny:SafeMAFEFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_HIDE_SAFE" category="ADDONS">
+		MovAny:SafeHideFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_RESET_SAFE" category="ADDONS">
+		MovAny:SafeResetFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_MOVE_EXACT" category="ADDONS">
+		MovAny:MoveFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_EDIT_EXACT" category="ADDONS">
+		MovAny:MAFEFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_HIDE_EXACT" category="ADDONS">
+		MovAny:HideFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_RESET_EXACT" category="ADDONS">
+		MovAny:ResetFrameAtCursor()
+	</Binding>
+	<Binding name="MOVEANYTHING_SYNC" category="ADDONS">
+		MovAny:SyncAllFrames()
+	</Binding>
+	<Binding name="MOVEANYTHING_INFO" category="ADDONS">
+		MovAny:DebugFrameAtCursor()
+	</Binding>
+</Bindings>

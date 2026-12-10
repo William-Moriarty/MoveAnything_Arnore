@@ -1,0 +1,55 @@
+## Interface: 16001
+## Title: MoveAnything (Arnore)
+## Version: 1.0.0
+## Author: Wagthaa, Resike; Forever fork by Arnore
+## Notes: Move, scale, hide and adjust transparency of just about any screen element in the game. A fork of MoveAnything for WoW Forever. /move
+## DefaultState: Enabled
+## SavedVariables: MADB
+
+Libs\LibStub\LibStub.lua
+Libs\MSA-DropDownMenu-1.0\MSA-DropDownMenu-1.0.lua
+
+Localizations\Localization.en.lua
+Localizations\Localization.br.lua
+Localizations\Localization.cn.lua
+Localizations\Localization.de.lua
+Localizations\Localization.es.lua
+Localizations\Localization.fr.lua
+Localizations\Localization.it.lua
+Localizations\Localization.kr.lua
+Localizations\Localization.ru.lua
+Localizations\Localization.tw.lua
+
+MoveAnything.lua
+Profile.lua
+API.lua
+FrameEditor.lua
+PortDialog.lua
+VirtualMovers.lua
+Proxies.lua
+
+Modules\Alpha.lua
+Modules\Backdrop.lua
+Modules\Layers.lua
+Modules\Misc.lua
+Modules\Position.lua
+Modules\Scale.lua
+Modules\Size.lua
+Modules\Text.lua
+Modules\Visibility.lua
+Modules\Fade.lua
+Modules\WhenOpen.lua
+
+FrameList.lua
+QuickMove.lua
+Guides.lua
+NudgerExtras.lua
+TextureEditor.lua
+EditModeNudge.lua
+QuestTrace.lua
+PlayerMenu.lua
+XPText.lua
+VendorGrid.lua
+
+MoveAnything.xml
+BlizzardOptions.xml
