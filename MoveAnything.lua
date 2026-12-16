@@ -1032,14 +1032,18 @@ function MovAny:ApplyEditModeFirst()
 		return
 	end
 	if MADB.editModeFirst then
+		-- (Edit Mode puts them back itself: calling its ApplySystemAnchor from here would run Edit Mode's
+		-- code as ours and taint it - buffs, party frames and action bars then fail on secret values)
+		local any = false
 		for name in pairs(self.userData or {}) do
 			local f = _G[name]
 			if type(f) == "table" and self:EditModeOwns(f) then
 				self:UnlockPoint(f)
-				if f.ApplySystemAnchor then
-					pcall(f.ApplySystemAnchor, f)
-				end
+				any = true
 			end
+		end
+		if any then
+			print("|cff66bbffMoveAnything:|r /reload to put Edit Mode's frames back in Edit Mode's places.")
 		end
 	else
 		self:SyncAllFrames()
@@ -1070,8 +1074,8 @@ local function PlaceInSlot(f, point, rel, relPoint, x, y)
 		-- (no offset yet: from where you put it - the locked point - to this slot)
 		local p = f.MAPoint
 		f.MAPoint = nil
-		f:ClearAllPoints()
-		f:SetPoint(unpack(p))
+		MovAny:RawClearAllPoints(f)
+		MovAny:RawSetPoint(f, unpack(p))
 		local l1, t1 = f:GetLeft(), f:GetTop()
 		f.MAPoint = p
 		if not (l1 and t1) then
@@ -1084,8 +1088,8 @@ local function PlaceInSlot(f, point, rel, relPoint, x, y)
 	end
 	local np = { point, rel or "UIParent", relPoint or point, x + off[1], y + off[2] }
 	f.MAPoint = nil
-	f:ClearAllPoints()
-	f:SetPoint(unpack(np))
+	MovAny:RawClearAllPoints(f)
+	MovAny:RawSetPoint(f, unpack(np))
 	f.MAPoint = np
 	return true
 end
@@ -1140,17 +1144,38 @@ function MovAny.hSetPoint(f, ...)
 			local p = f.MAPoint
 			if p then
 				f.MAPoint = nil
-				f:ClearAllPoints()
-				f:SetPoint(unpack(p))
+				MovAny:RawClearAllPoints(f)
+				MovAny:RawSetPoint(f, unpack(p))
 				f.MAPoint = p
 			end
 		end
 	else
 		local p = f.MAPoint
 		f.MAPoint = nil
-		f:ClearAllPoints()
-		f:SetPoint(unpack(p))
+		MovAny:RawClearAllPoints(f)
+		MovAny:RawSetPoint(f, unpack(p))
 		f.MAPoint = p
+	end
+end
+
+-- Placing a frame ourselves: Edit Mode's frames through their raw C calls. Their SetPoint and
+-- ClearAllPoints are Edit Mode wrappers that also record snapping and tell Edit Mode the anchor
+-- changed; run from addon code those writes are tainted, and Edit Mode's later layout passes (in
+-- combat too) then fail on secret values or get blocked moving protected bars.
+function MovAny:RawClearAllPoints(f)
+	if f.ClearAllPointsBase then
+		f:ClearAllPointsBase()
+	else
+		f:ClearAllPoints()
+	end
+end
+function MovAny:RawSetPoint(f, ...)
+	if f.SetPointBase then
+		f:SetPointBase(...)
+	elseif f.MASetPoint then
+		f:MASetPoint(...)
+	else
+		f:SetPoint(...)
 	end
 end
 
@@ -2034,11 +2059,11 @@ function MovAny:AttachMoverToFrame(mover, f)
 			mover.MAStartScale = MA_Q(f, "GetScale", 1)
 		end
 		local keepSize = self:KeepAnchoredSize(f)
-		f:ClearAllPoints()
+		MovAny:RawClearAllPoints(f)
 		if f.MASetPoint then
 			f:MASetPoint("BOTTOMLEFT", mover, "BOTTOMLEFT", 0, 0)
 		else
-			f:SetPoint("BOTTOMLEFT", mover, "BOTTOMLEFT", 0, 0)
+			MovAny:RawSetPoint(f, "BOTTOMLEFT", mover, "BOTTOMLEFT", 0, 0)
 			self:LockPoint(f, nil, {"BOTTOMLEFT", mover, "BOTTOMLEFT", 0, 0})
 		end
 		keepSize()
@@ -4497,12 +4522,12 @@ function MovAny:AddPendingPoint(f, p)
 				f.MAOrgPoint = {f:GetPoint(1)}
 			end
 			MovAny:UnlockPoint(f)
-			f:ClearAllPoints()
+			MovAny:RawClearAllPoints(f)
 			--MovAny:SetPoint(f, p)
 			if f.MASetPoint then
 				f:MASetPoint(unpack(p))
 			else
-				f:SetPoint(unpack(p))
+				MovAny:RawSetPoint(f, unpack(p))
 			end
 			MovAny:LockPoint(f, nil, p)
 		end

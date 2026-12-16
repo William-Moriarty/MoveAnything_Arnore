@@ -78,11 +78,11 @@ local m = {
 				point = {"BOTTOMLEFT", holder, "BOTTOMLEFT", 0, 0}
 			end
 			local keepSize = MovAny:KeepAnchoredSize(f)
-			f:ClearAllPoints()
+			MovAny:RawClearAllPoints(f)
 			if f.MASetPoint then
 				f:MASetPoint(unpack(point))
 			else
-				f:SetPoint(unpack(point))
+				MovAny:RawSetPoint(f, unpack(point))
 			end
 			keepSize()
 			MovAny:LockPoint(f, opt, point)
@@ -156,8 +156,8 @@ local m = {
 			if container and MA_Q(container, "IsShown", false) then
 				y = y - container:GetHeight() * playerScale
 			end
-			f:ClearAllPoints()
-			f:SetPoint("TOPRIGHT", PlayerFrame, "BOTTOMRIGHT", x, y / barScale / playerScale)
+			MovAny:RawClearAllPoints(f)
+			MovAny:RawSetPoint(f, "TOPRIGHT", PlayerFrame, "BOTTOMRIGHT", x, y / barScale / playerScale)
 			return true
 		end
 		-- the target and focus cast bars: under their unit frame, where the game puts them with no
@@ -167,8 +167,8 @@ local m = {
 			local parent = f == _G.TargetFrameSpellBar and _G.TargetFrame or _G.FocusFrame
 			if parent then
 				local small = parent.smallSize
-				f:ClearAllPoints()
-				f:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", small and 38 or 43, small and 3 or 5)
+				MovAny:RawClearAllPoints(f)
+				MovAny:RawSetPoint(f, "TOPLEFT", parent, "BOTTOMLEFT", small and 38 or 43, small and 3 or 5)
 				return true
 			end
 		end
@@ -187,12 +187,12 @@ local m = {
 					return true
 				end
 			end
-			f:ClearAllPoints()
-			f:SetPoint("TOPLEFT", chat, "BOTTOMLEFT", -5, -2)
+			MovAny:RawClearAllPoints(f)
+			MovAny:RawSetPoint(f, "TOPLEFT", chat, "BOTTOMLEFT", -5, -2)
 			if chat.ScrollBar then
-				f:SetPoint("RIGHT", chat.ScrollBar, "RIGHT", 8, 0)
+				MovAny:RawSetPoint(f, "RIGHT", chat.ScrollBar, "RIGHT", 8, 0)
 			else
-				f:SetPoint("TOPRIGHT", chat, "BOTTOMRIGHT", 5, -2)
+				MovAny:RawSetPoint(f, "TOPRIGHT", chat, "BOTTOMRIGHT", 5, -2)
 			end
 			return true
 		end
@@ -202,8 +202,8 @@ local m = {
 		if id and id > 0 and _G["ChatFrame" .. id] == f and f ~= DEFAULT_CHAT_FRAME and GetChatWindowSavedPosition then
 			local point, xOffset, yOffset = GetChatWindowSavedPosition(id)
 			if point and xOffset and yOffset then
-				f:ClearAllPoints()
-				f:SetPoint(point, UIParent, point, xOffset * GetScreenWidth(), yOffset * GetScreenHeight())
+				MovAny:RawClearAllPoints(f)
+				MovAny:RawSetPoint(f, point, UIParent, point, xOffset * GetScreenWidth(), yOffset * GetScreenHeight())
 				return true
 			end
 		end
@@ -212,19 +212,19 @@ local m = {
 		local anchor = info and info.anchorInfo
 		if anchor and f.IsInDefaultPosition and not (f.isManagedFrame and f:IsInDefaultPosition()) then
 			local scale = MA_Q(f, "GetScale", 1)
-			f:ClearAllPoints()
+			MovAny:RawClearAllPoints(f)
 			for _, a in ipairs({ anchor, info.anchorInfo2 }) do
 				local relativeTo = a.relativeTo
 				if type(relativeTo) == "string" then
 					relativeTo = _G[relativeTo]
 				end
-				f:SetPoint(a.point, relativeTo or UIParent, a.relativePoint, a.offsetX / scale, a.offsetY / scale)
+				MovAny:RawSetPoint(f, a.point, relativeTo or UIParent, a.relativePoint, a.offsetX / scale, a.offsetY / scale)
 			end
 			return true
 		end
 	end,
 	RestoreOrgPoints = function(self, f, opt, readOnly)
-		f:ClearAllPoints()
+		MovAny:RawClearAllPoints(f)
 		if opt then -- and not opt.UIPanelWindows
 			if type(opt.orgPos) == "table" then
 				if type(opt.orgPos[1]) == "table" then
@@ -232,15 +232,15 @@ local m = {
 						if f.MASetPoint then
 							f:MASetPoint(MovAny:UnpackPoint(v))
 						else
-							f:SetPoint(MovAny:UnpackPoint(v))
+							MovAny:RawSetPoint(f, MovAny:UnpackPoint(v))
 						end
 					end
 				else
-					f:ClearAllPoints()
+					MovAny:RawClearAllPoints(f)
 					if f.MASetPoint then
 						f:MASetPoint(MovAny:UnpackPoint(opt.orgPos))
 					else
-						f:SetPoint(MovAny:UnpackPoint(opt.orgPos))
+						MovAny:RawSetPoint(f, MovAny:UnpackPoint(opt.orgPos))
 					end
 				end
 			end

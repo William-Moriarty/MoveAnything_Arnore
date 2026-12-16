@@ -2,8 +2,12 @@
 -- frames, the minimap...) brings up a small nudger beside it - finer steps than Edit Mode's own
 -- arrow keys, centring, and the alignment guides (the ruler lines from Guides.lua).
 --
--- Nothing is saved by MoveAnything: each nudge goes through Edit Mode's own move (the same one its
--- arrow keys use), so the frame's place is Edit Mode's, saved in its layout when you click Save.
+-- Edit Mode's own frames are NOT moved from here: an addon calling Edit Mode's move (BreakFrameSnap,
+-- OnSystemSettingChange, BreakFromFrameManager...) writes the new place into Edit Mode's layout as
+-- addon code, and from then on everything Edit Mode updates from that layout (buffs, party frames,
+-- action bars) runs tainted and fails on the game's secret values. For those frames the panel shows
+-- the place, the guides and a reminder to use Edit Mode's own arrow keys; the nudge and centre
+-- buttons are only for other addons' frames (MoveAnything_OpenNudger), which save their own place.
 -- Whichever moved a frame last wins: a frame moved here (or by Edit Mode itself) that MoveAnything had
 -- moved before is Edit Mode's from then on - MoveAnything lets go of its saved place for it.
 -- Moving it with MoveAnything again makes it MoveAnything's again.
@@ -32,22 +36,9 @@ end
 local function Nudge(dx, dy)
 	local f = current
 	if not Movable(f) then return end
-	if external and f == external.frame then
-		pcall(external.move, dx, dy)
-		panel:Sync()
-		return
-	end
-	if f.isManagedFrame and f.IsInDefaultPosition and f:IsInDefaultPosition() and f.BreakFromFrameManager then
-		f:BreakFromFrameManager()
-	end
-	if f == PlayerCastingBarFrame and Enum.EditModeCastBarSetting then
-		EditModeManagerFrame:OnSystemSettingChange(f, Enum.EditModeCastBarSetting.LockToPlayerFrame, 0)
-	end
-	-- (Edit Mode's place from now on: MoveAnything lets go of the frame first)
-	MovAny:ReleaseToEditMode(f)
-	f:ClearFrameSnap()
-	f:StopMovingOrSizing()
-	f:BreakFrameSnap(dx, dy)
+	-- (only another addon's frame: Edit Mode's own would be tainted by it - see the top)
+	if not (external and f == external.frame) then return end
+	pcall(external.move, dx, dy)
 	panel:Sync()
 end
 
@@ -96,7 +87,7 @@ local function Button(label, w, onClick, tip)
 end
 
 local ARROW_TIP = "\n\nClick: 1. Shift: 10. Alt: 0.1.\nRight-click: 50. Shift-right-click: 250.\n\n"
-	.. "(Edit Mode's own steps, as its arrow keys; it saves the place with the layout.)"
+	.. "(The frame's own addon saves the place.)"
 
 local function GuideToggle(vertical)
 	local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
@@ -170,6 +161,15 @@ local function Build()
 	ch:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -26)
 	local cv = Button("CV", 30, function() Centre(false) end, "Centre vertically: top to bottom on the screen")
 	cv:SetPoint("TOP", ch, "BOTTOM", 0, -2)
+	-- (moving buttons: other addons' frames only)
+	panel.moveButtons = { up, down, left, right, ch, cv }
+	-- (Edit Mode's own frames: how to move them instead)
+	panel.keysHint = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+	panel.keysHint:SetPoint("TOPLEFT", panel, "TOPLEFT", 12, -30)
+	panel.keysHint:SetPoint("RIGHT", panel, "RIGHT", -38, 0)
+	panel.keysHint:SetJustifyH("LEFT")
+	panel.keysHint:SetSpacing(2)
+	panel.keysHint:SetText("Move it with Edit Mode's arrow keys\n(Shift: 10 at a time) or drag it.")
 
 	panel.guideV = GuideToggle(true)
 	panel.guideV:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -10, -26)
@@ -178,6 +178,8 @@ local function Build()
 
 	panel.pos = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	panel.pos:SetPoint("TOP", down, "BOTTOM", 0, -8)
+	panel.pos:SetPoint("LEFT", panel, "LEFT", 8, 0)
+	panel.pos:SetPoint("RIGHT", panel, "RIGHT", -8, 0)
 	panel.hint = panel:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 	panel.hint:SetPoint("BOTTOM", 0, 8)
 	panel.hint:SetText("Saved with Edit Mode's layout")
@@ -192,13 +194,16 @@ local function Build()
 		local f = current
 		if not f then return end
 		local name
-		if external and f == external.frame then
+		local own = external and f == external.frame
+		if own then
 			name = external.name or f:GetName() or "Frame"
 			self.hint:SetText(external.hint or "Saved by its own addon")
 		else
 			name = f.GetSystemName and f:GetSystemName() or f:GetName() or "Frame"
-			self.hint:SetText("Saved with Edit Mode's layout")
+			self.hint:SetText("Click Save in Edit Mode to keep it")
 		end
+		for _, b in ipairs(self.moveButtons) do b:SetShown(own and true or false) end
+		self.keysHint:SetShown(not own)
 		self.title:SetText(name)
 		local l, t = Plain(f:GetLeft()), Plain(f:GetTop())
 		local es = Plain(f:GetEffectiveScale())

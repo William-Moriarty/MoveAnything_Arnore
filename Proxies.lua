@@ -132,8 +132,9 @@ local function Ring(name, unitFrame, container, art, side, ringEdge, glows)
 		busy = false
 	end
 	r:SetScript("OnHide", function()
-		-- (the unit frame hiding takes this with it: only MoveAnything's hide crops)
-		if unitFrame:IsShown() then Crop() end
+		-- (only MoveAnything's hide crops: the unit frame, or the whole UI, hiding takes this with it
+		-- but leaves its own shown flag on)
+		if not r:IsShown() then Crop() end
 	end)
 	r:SetScript("OnShow", Uncrop)
 	hooksecurefunc(art, "Show", function() if cropped then cap:Show() end end)
@@ -171,4 +172,16 @@ if target then
 	Holder("TargetPortraitStandIn", TargetFrame, target.Portrait, target.PortraitMask)
 	-- (its ring: inner edge from the container's right - portrait 26 in, 58 across)
 	Ring("TargetPortraitRingStandIn", TargetFrame, target, target.FrameTexture, "RIGHT", 26 + 58 + 5, { target.Flash })
+	-- The red threat glow is only checked every half second while the frame is shown, so it carried
+	-- over from the last target (or the last time the frame was up). Cleared as the target changes or
+	-- goes; the game shows it again within half a second if this target has you on its threat list.
+	local flash = target.Flash
+	if flash then
+		local function ClearFlash() flash:Hide() end
+		TargetFrame:HookScript("OnHide", ClearFlash)
+		local ev = CreateFrame("Frame")
+		ev:RegisterEvent("PLAYER_TARGET_CHANGED")
+		ev:RegisterEvent("PLAYER_REGEN_ENABLED")
+		ev:SetScript("OnEvent", ClearFlash)
+	end
 end

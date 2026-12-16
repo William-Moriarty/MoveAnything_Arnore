@@ -196,6 +196,12 @@ local function Acquire(f, cfg)
 		if not ok or not Readable(alpha) then
 			return
 		end
+		-- (already at 0: a frame the game fades in itself - the experience bar starts at 0 and fades in
+		-- with an animation, which never calls SetAlpha - so fully shown is the baseline, not 0, or the
+		-- fade could never bring it back)
+		if alpha <= 0.01 then
+			alpha = 1
+		end
 		h = { f = f, baseline = alpha, factor = 1, target = 1, memory = {} }
 		handles[f] = h
 		-- (the game or another addon setting the opacity: that's the new baseline, faded on top)
